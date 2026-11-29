@@ -1,0 +1,7 @@
+# StudySage — local dev/test artefacts, never committed
+node_modules/
+.cache/
+dist/
+*.log
+.DS_Store
+test-*.mjs

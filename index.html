@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudySage — Turn your notes into a summary, quiz &amp; flashcards with on-device AI</title>
+<style>
+  :root { --ink:#1a1a1a; --muted:#6b7280; --line:#e5e7eb; --bg:#fafafa; --card:#fff;
+          --accent:#4f46e5; --accent-soft:#eef2ff; --green:#15803d; --green-soft:#f0fdf4;
+          --red:#b91c1c; --red-soft:#fef2f2; --amber:#b45309; --amber-soft:#fffbeb; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background:var(--bg); color:var(--ink); line-height:1.55; }
+  .wrap { max-width:860px; margin:0 auto; padding:28px 18px 80px; }
+  header { text-align:center; margin-bottom:26px; }
+  header .logo { font-size:44px; }
+  h1 { font-size:30px; letter-spacing:-.5px; }
+  h1 span { color:var(--accent); }
+  .tagline { color:var(--muted); font-size:16px; margin-top:6px; }
+  .badges { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+  .badge { font-size:12.5px; background:#fff; border:1px solid var(--line); border-radius:999px;
+           padding:4px 12px; color:#374151; }
+  .badge b { color:var(--green); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px;
+          padding:20px; margin-bottom:18px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+  .card h2 { font-size:17px; margin-bottom:4px; }
+  .card .sub { color:var(--muted); font-size:13.5px; margin-bottom:12px; }
+  textarea { width:100%; min-height:170px; border:1px solid var(--line); border-radius:10px;
+             padding:12px 14px; font:15px/1.6 inherit; resize:vertical; }
+  textarea:focus { outline:2px solid var(--accent); outline-offset:1px; border-color:var(--accent); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+  .btn { border:0; border-radius:10px; padding:11px 20px; font-size:15px; font-weight:600;
+         cursor:pointer; background:var(--accent); color:#fff; }
+  .btn:hover { filter:brightness(1.08); }
+  .btn:disabled { opacity:.55; cursor:not-allowed; }
+  .btn.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); font-weight:500; }
+  .btn.small { padding:7px 13px; font-size:13.5px; }
+  .meta { color:var(--muted); font-size:13px; }
+  .samples { display:flex; gap:8px; flex-wrap:wrap; }
+  .sample-chip { border:1px solid var(--line); background:#fff; border-radius:999px;
+                 padding:6px 13px; font-size:13px; cursor:pointer; }
+  .sample-chip:hover { border-color:var(--accent); color:var(--accent); }
+  .progress-wrap { margin-top:12px; display:none; }
+  .progress-wrap.on { display:block; }
+  .progress-bar { height:9px; background:#eef2ff; border-radius:99px; overflow:hidden; }
+  .progress-fill { height:100%; width:0%; background:var(--accent); border-radius:99px;
+                   transition:width .25s; }
+  .progress-label { font-size:13px; color:var(--muted); margin-top:6px; }
+  .engine-status { font-size:13.5px; padding:9px 12px; border-radius:9px; background:var(--accent-soft);
+                   color:#3730a3; margin-top:12px; }
+  .engine-status.ready { background:var(--green-soft); color:var(--green); }
+  .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+  .tab { border:1px solid var(--line); background:#fff; border-radius:999px; padding:8px 16px;
+         font-size:14px; cursor:pointer; }
+  .tab.active { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .panel { display:none; }
+  .panel.active { display:block; }
+  .summary-text { font-size:16.5px; line-height:1.7; background:var(--accent-soft);
+                  border-radius:10px; padding:16px 18px; }
+  .keypoints { margin-top:14px; }
+  .keypoints li { margin:0 0 8px 20px; }
+  .q { border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  .q .qtext { font-weight:600; font-size:15.5px; margin-bottom:10px; }
+  .opt { display:block; width:100%; text-align:left; border:1px solid var(--line); background:#fff;
+         border-radius:9px; padding:10px 13px; font-size:14.5px; margin-bottom:8px; cursor:pointer; }
+  .opt:hover { border-color:var(--accent); }
+  .opt.correct { background:var(--green-soft); border-color:var(--green); color:var(--green); }
+  .opt.wrong { background:var(--red-soft); border-color:var(--red); color:var(--red); }
+  .opt:disabled { cursor:default; }
+  .blank-input { border:0; border-bottom:2px solid var(--accent); font:inherit; width:170px;
+                 text-align:center; padding:2px 4px; }
+  .blank-input:focus { outline:none; }
+  .blank-result { font-size:13.5px; margin-top:8px; font-weight:600; }
+  .blank-result.ok { color:var(--green); } .blank-result.no { color:var(--red); }
+  .score { font-size:17px; font-weight:700; padding:14px; border-radius:10px; text-align:center;
+           background:var(--green-soft); color:var(--green); margin-bottom:14px; }
+  .cards-nav { display:flex; gap:10px; align-items:center; justify-content:center; margin-top:14px; }
+  .flashcard { max-width:520px; margin:0 auto; height:210px; perspective:900px; cursor:pointer; }
+  .flashcard-inner { position:relative; width:100%; height:100%; transition:transform .5s;
+                     transform-style:preserve-3d; }
+  .flashcard.flipped .flashcard-inner { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; backface-visibility:hidden; border:1px solid var(--line);
+          border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+          padding:22px; text-align:center; background:#fff; }
+  .face.back { transform:rotateY(180deg); background:var(--accent-soft); }
+  .face .label { font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+  .face .big { font-size:21px; font-weight:700; }
+  .face .def { font-size:15.5px; line-height:1.6; }
+  .ask-row { display:flex; gap:10px; }
+  .ask-row input { flex:1; border:1px solid var(--line); border-radius:10px; padding:11px 14px; font-size:15px; }
+  .ask-row input:focus { outline:2px solid var(--accent); }
+  .answer { margin-top:14px; background:var(--green-soft); border-radius:10px; padding:15px 17px; }
+  .answer .a { font-size:16.5px; font-weight:600; }
+  .answer .src { font-size:13.5px; color:var(--muted); margin-top:8px; }
+  .answer .conf { font-size:12.5px; color:var(--green); font-weight:600; margin-top:4px; }
+  .empty { color:var(--muted); text-align:center; padding:26px 10px; }
+  .hint { font-size:13px; color:var(--muted); margin-top:10px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:34px; }
+  footer a { color:var(--accent); }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">📚</div>
+    <h1>Study<span>Sage</span></h1>
+    <p class="tagline">Paste your notes. Get a summary, a quiz, flashcards — and ask your notes anything.</p>
+    <div class="badges">
+      <span class="badge"><b>✓</b> Real AI, on your device</span>
+      <span class="badge"><b>✓</b> No sign-up, no API key</span>
+      <span class="badge"><b>✓</b> Free forever, works offline</span>
+    </div>
+  </header>
+
+  <div class="card" id="engineCard">
+    <h2>🧠 AI engine</h2>
+    <p class="sub">Two small transformer models run entirely in your browser: one summarises, one answers questions. First load downloads ~480&nbsp;MB once, then it is cached on your device.</p>
+    <div class="row">
+      <button class="btn small" id="loadBtn">Load AI engine</button>
+      <span class="meta" id="engineMeta">Not loaded yet — it loads automatically when you analyse.</span>
+    </div>
+    <div class="progress-wrap" id="loadProgress">
+      <div class="progress-bar"><div class="progress-fill" id="loadFill"></div></div>
+      <div class="progress-label" id="loadLabel">Downloading model…</div>
+    </div>
+    <div class="engine-status hidden" id="engineStatus"></div>
+  </div>
+
+  <div class="card">
+    <h2>📝 Your notes</h2>
+    <p class="sub">Paste study notes, a textbook paragraph, or your class handout. 100–1,000 words works best.</p>
+    <textarea id="notes" placeholder="Paste your notes here… e.g. Photosynthesis is the process by which green plants convert sunlight, water and carbon dioxide into glucose and oxygen…"></textarea>
+    <div class="row">
+      <span class="meta" id="wordCount">0 words</span>
+      <label class="btn ghost small" style="cursor:pointer">Upload .txt <input type="file" id="fileInput" accept=".txt,.md" class="hidden"></label>
+      <button class="btn ghost small" id="clearBtn">Clear</button>
+    </div>
+    <div class="row samples">
+      <span class="meta">Try a sample:</span>
+      <button class="sample-chip" data-sample="photosynthesis">🌱 Photosynthesis</button>
+      <button class="sample-chip" data-sample="python">🐍 Python Functions</button>
+      <button class="sample-chip" data-sample="revolution">🇫🇷 French Revolution</button>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="analyzeBtn">✨ Analyse my notes</button>
+      <span class="meta">Summary + quiz + flashcards + Q&amp;A, in one click.</span>
+    </div>
+    <div class="progress-wrap" id="workProgress">
+      <div class="progress-bar"><div class="progress-fill" id="workFill"></div></div>
+      <div class="progress-label" id="workLabel">Working…</div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="resultsCard">
+    <div class="tabs">
+      <button class="tab active" data-tab="summary">📄 Summary</button>
+      <button class="tab" data-tab="quiz">❓ Quiz <span id="quizCount"></span></button>
+      <button class="tab" data-tab="cards">🗂️ Flashcards <span id="cardCount"></span></button>
+      <button class="tab" data-tab="ask">💬 Ask your notes</button>
+    </div>
+    <div class="panel active" id="panel-summary">
+      <div class="summary-text" id="summaryText"></div>
+      <div class="keypoints"><strong>Key points</strong><ul id="keyList"></ul></div>
+      <div class="row"><button class="btn ghost small" id="copySummary">Copy summary</button></div>
+    </div>
+    <div class="panel" id="panel-quiz">
+      <div id="quizBox"></div>
+      <div class="row"><button class="btn ghost small" id="retryQuiz">↻ New quiz</button></div>
+    </div>
+    <div class="panel" id="panel-cards">
+      <div class="flashcard" id="flashcard"><div class="flashcard-inner" id="flashInner">
+        <div class="face front"><div class="label">Term — tap to flip</div><div class="big" id="cardFront"></div></div>
+        <div class="face back"><div class="label">Meaning</div><div class="def" id="cardBack"></div></div>
+      </div></div>
+      <div class="cards-nav">
+        <button class="btn ghost small" id="prevCard">← Prev</button>
+        <span class="meta" id="cardPos"></span>
+        <button class="btn ghost small" id="nextCard">Next →</button>
+        <button class="btn ghost small" id="shuffleCards">Shuffle</button>
+      </div>
+    </div>
+    <div class="panel" id="panel-ask">
+      <p class="sub">Ask a question about your notes. The AI finds the answer inside your text — it never invents facts from outside.</p>
+      <div class="ask-row">
+        <input id="askInput" placeholder="e.g. Where does photosynthesis take place?">
+        <button class="btn" id="askBtn">Ask</button>
+      </div>
+      <div id="askOut"></div>
+      <p class="hint">Tip: ask "what", "where", "when", "who" or "why" questions — the answer comes straight from your notes.</p>
+    </div>
+  </div>
+
+  <footer>
+    Built for the <b>STEM2Connect AI Hackathon 2026</b> · Education track<br>
+    AI disclosure: summarisation by <b>distilbart-cnn-6-6</b> and question answering by <b>distilbert-squad</b>, both running on-device with Transformers.js. Quiz &amp; flashcards are generated by an on-device NLP pipeline over your notes. No data ever leaves your device. Code by Muneeb, built with the help of Muse (AI coding assistant).
+  </footer>
+</div>
+<!-- Transformers.js is loaded as an ES module from vendor/ (see app.js).
+     Vendored locally so the app has no CDN dependency. -->
+<script type="module" src="./app.js"></script>
+</body>
+</html>
