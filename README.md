@@ -84,7 +84,7 @@ README.md    — this file
 
 ## Demo video
 
-▶️ [Watch the demo (under 6 minutes)](https://www.youtube.com/) — *link added on submission*
+▶️  https://youtu.be/g5yEDDO7lN0
 
 ## License
 
